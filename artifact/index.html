@@ -1,0 +1,503 @@
+<title>TV 기술 경쟁력 조사 — 백라이트·광학필름 관점</title>
+<style>
+  :root{
+    --ground:#F4F5F7; --surface:#FFFFFF; --surface-2:#EDEFF3;
+    --ink:#171A20; --ink-2:#454B57; --muted:#6B7280; --rule:#DDE0E6;
+    --conv:#D98A2B;      /* 색변환(QD) 진영 — QD 재발광의 온색 */
+    --rgb:#5B6EE1;       /* RGB 직접발광 진영 — 청색 LED 직접 발광 */
+    --emis:#B05A7A;      /* 자발광(OLED/MicroLED) */
+    --zero:#C4454B;      /* 우리 함량 0 */
+    --conv-w:#FAF2E6; --rgb-w:#EDEFFC; --emis-w:#F9EDF1; --zero-w:#FBEDEE;
+    --shadow:0 1px 2px rgba(20,24,35,.06),0 8px 24px -12px rgba(20,24,35,.14);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#101216; --surface:#171A20; --surface-2:#1D2129;
+      --ink:#E6E8EC; --ink-2:#B4BAC6; --muted:#8A91A0; --rule:#2A2F39;
+      --conv:#B8842E; --rgb:#7C8CEC; --emis:#BB6E89; --zero:#D2686D;
+      --conv-w:#241C10; --rgb-w:#191C2E; --emis-w:#251720; --zero-w:#271417;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#F4F5F7; --surface:#FFFFFF; --surface-2:#EDEFF3;
+    --ink:#171A20; --ink-2:#454B57; --muted:#6B7280; --rule:#DDE0E6;
+    --conv:#D98A2B; --rgb:#5B6EE1; --emis:#B05A7A; --zero:#C4454B;
+    --conv-w:#FAF2E6; --rgb-w:#EDEFFC; --emis-w:#F9EDF1; --zero-w:#FBEDEE;
+    --shadow:0 1px 2px rgba(20,24,35,.06),0 8px 24px -12px rgba(20,24,35,.14);
+  }
+  :root[data-theme="dark"]{
+    --ground:#101216; --surface:#171A20; --surface-2:#1D2129;
+    --ink:#E6E8EC; --ink-2:#B4BAC6; --muted:#8A91A0; --rule:#2A2F39;
+    --conv:#B8842E; --rgb:#7C8CEC; --emis:#BB6E89; --zero:#D2686D;
+    --conv-w:#241C10; --rgb-w:#191C2E; --emis-w:#251720; --zero-w:#271417;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--ground); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+  .mono{font-family:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+
+  /* ── 층 구조: 페이지 자체가 적층 ── */
+  .stratum{border-top:1px solid var(--rule); padding:64px 0}
+  .stratum:first-of-type{border-top:none}
+  .eyebrow{
+    font-size:11px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--muted); font-weight:650; margin:0 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:""; width:22px; height:2px; background:currentColor; flex:none}
+
+  h1{font-size:clamp(30px,5vw,50px); line-height:1.14; letter-spacing:-.022em; font-weight:760; margin:0 0 20px; text-wrap:balance}
+  h2{font-size:clamp(22px,3vw,30px); line-height:1.24; letter-spacing:-.015em; font-weight:720; margin:0 0 12px; text-wrap:balance}
+  h3{font-size:17px; font-weight:680; letter-spacing:-.005em; margin:0 0 8px}
+  p{margin:0 0 14px; max-width:66ch; color:var(--ink-2)}
+  .lede{font-size:clamp(17px,2vw,20px); line-height:1.55; color:var(--ink-2); max-width:60ch}
+  strong{color:var(--ink); font-weight:660}
+
+  /* ── 헤더 ── */
+  header{padding:72px 0 56px}
+  .meta{display:flex; flex-wrap:wrap; gap:8px 18px; font-size:12.5px; color:var(--muted); margin-top:28px}
+  .meta span{display:flex; align-items:center; gap:7px}
+  .dot{width:8px;height:8px;border-radius:2px;flex:none}
+
+  /* ── 증거 등급 배지 ── */
+  .g{
+    display:inline-flex; align-items:center; font-family:ui-monospace,Menlo,monospace;
+    font-size:10.5px; font-weight:700; letter-spacing:.04em; padding:1px 6px;
+    border-radius:3px; border:1px solid var(--rule); color:var(--muted);
+    background:var(--surface-2); vertical-align:2px; white-space:nowrap;
+  }
+  .g.v{color:var(--zero); border-color:color-mix(in srgb,var(--zero) 35%,transparent); background:var(--zero-w)}
+  .g.m{color:var(--conv); border-color:color-mix(in srgb,var(--conv) 40%,transparent); background:var(--conv-w)}
+
+  /* ── 카드 ── */
+  .card{background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:24px; box-shadow:var(--shadow)}
+  .fig{background:var(--surface); border:1px solid var(--rule); border-radius:10px; box-shadow:var(--shadow); overflow:hidden}
+  .fig-h{padding:20px 24px 0}
+  .fig-h h3{margin-bottom:4px}
+  .fig-sub{font-size:12.5px; color:var(--muted); margin:0; max-width:none}
+  .fig-b{padding:20px 24px 24px; overflow-x:auto}
+
+  /* ── 적층 단면도 (V7) ── */
+  .stacks{display:grid; grid-template-columns:repeat(auto-fit,minmax(178px,1fr)); gap:14px; min-width:640px}
+  .stk{display:flex; flex-direction:column}
+  .stk-cap{font-size:12.5px; font-weight:680; line-height:1.35; margin-bottom:3px; min-height:2.7em}
+  .stk-tag{font-size:11px; color:var(--muted); margin-bottom:10px; font-weight:600; letter-spacing:.03em}
+  .layers{display:flex; flex-direction:column; gap:2px}
+  .ly{
+    font-size:11px; padding:7px 9px; border-radius:3px; line-height:1.3;
+    background:var(--surface-2); color:var(--ink-2); border:1px solid transparent;
+  }
+  .ly.ours{background:var(--conv-w); border-color:var(--conv); color:var(--ink); font-weight:640}
+  .ly.ours-bl{background:var(--rgb-w); border-color:var(--rgb); color:var(--ink); font-weight:640}
+  .ly.gone{
+    background:transparent; border:1px dashed var(--zero); color:var(--zero);
+    text-decoration:line-through; text-decoration-thickness:1.5px; font-weight:600;
+  }
+  .ly.emis{background:var(--emis-w); border-color:var(--emis); color:var(--ink); font-weight:640}
+  .stk-foot{margin-top:10px; font-size:11.5px; font-weight:700; padding-top:8px; border-top:1px solid var(--rule)}
+
+  /* ── 막대 차트 ── */
+  .bars{display:flex; flex-direction:column; gap:11px; min-width:480px}
+  .bar-row{display:grid; grid-template-columns:170px 1fr 92px; align-items:center; gap:14px}
+  .bar-lab{font-size:12.5px; color:var(--ink-2); text-align:right; line-height:1.3}
+  .bar-track{background:var(--surface-2); border-radius:4px; height:26px; position:relative; overflow:hidden}
+  .bar-fill{height:100%; border-radius:0 4px 4px 0; transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bar-val{font-size:13px; font-weight:700; font-family:ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums}
+
+  /* ── 물량 궤적 ── */
+  .traj{display:grid; gap:16px; min-width:520px}
+  .tr{display:grid; grid-template-columns:132px 1fr; gap:16px; align-items:center}
+  .tr-name{font-size:13px; font-weight:660; line-height:1.35}
+  .tr-name small{display:block; font-weight:500; color:var(--muted); font-size:11.5px}
+  .tr-plot{position:relative; height:52px}
+  .tr-bar{position:absolute; top:9px; height:16px; border-radius:3px}
+  .tr-bar.a{opacity:.34}
+  .tr-arrow{position:absolute; top:31px; font-size:11.5px; color:var(--muted); font-family:ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums}
+
+  /* ── 표 ── */
+  .tbl-wrap{overflow-x:auto}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:560px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--rule); vertical-align:top}
+  th{font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:680}
+  td.num{text-align:right; font-family:ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums; font-weight:640}
+
+  /* ── 권고 ── */
+  .recs{display:flex; flex-direction:column; gap:12px}
+  .rec{display:grid; grid-template-columns:44px 1fr; gap:18px; align-items:start; padding:20px 22px; background:var(--surface); border:1px solid var(--rule); border-radius:10px; border-left:3px solid var(--conv); box-shadow:var(--shadow)}
+  .rec:nth-child(3){border-left-color:var(--rgb)}
+  .rec:nth-child(4){border-left-color:var(--muted)}
+  .rec-n{font-size:26px; font-weight:760; color:var(--muted); line-height:1; font-family:ui-monospace,Menlo,monospace; padding-top:2px}
+  .rec p{margin:6px 0 0; font-size:14px}
+
+  .callout{border-left:3px solid var(--rgb); background:var(--surface); padding:18px 22px; border-radius:0 8px 8px 0; margin:22px 0}
+  .callout p:last-child{margin-bottom:0}
+  .no-list{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:9px}
+  .no-list li{display:flex; gap:11px; font-size:14px; color:var(--ink-2); align-items:baseline}
+  .no-list li::before{content:"✕"; color:var(--zero); font-weight:700; flex:none; font-size:12px}
+  .grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px}
+  footer{border-top:1px solid var(--rule); padding:32px 0 60px; font-size:12.5px; color:var(--muted)}
+  footer p{max-width:70ch; font-size:12.5px; color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">2026 경쟁 기술 분석 · 백라이트 &amp; 광학필름</p>
+    <h1>업계는 두 노선으로 갈렸고,<br>그 분기가 우리 두 사업을<br>정반대로 움직인다</h1>
+    <p class="lede">
+      RGB 직접발광은 색변환 필름을 <strong>구조적으로 제거</strong>한다. TCL의 SQD만이 색변환을 유지·고도화한다.
+      우리 백라이트 사업과 광학필름 사업은 같은 전환에서 반대 방향으로 간다.
+    </p>
+    <div class="meta">
+      <span><i class="dot" style="background:var(--conv)"></i>색변환 유지 (QD)</span>
+      <span><i class="dot" style="background:var(--rgb)"></i>RGB 직접발광</span>
+      <span><i class="dot" style="background:var(--emis)"></i>자발광 · 우리 함량 0</span>
+      <span>조사 기준일 2026-07-28</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ 적층 구조 ══ -->
+<section class="stratum">
+  <div class="wrap">
+    <p class="eyebrow">기술 분해</p>
+    <h2>마케팅 명칭이 아니라 광학 구조로 정렬한다</h2>
+    <p>
+      Micro RGB · True RGB · RGB MiniLED evo · RGBX는 이름만 다른 <strong>같은 구조의 변종</strong>이다.
+      우리에게 중요한 것은 색역 수치가 아니라 <strong>색변환 필름(QDEF)이 남느냐 지워지느냐</strong>이며,
+      그 기준으로 업계는 정확히 둘로 갈린다.
+    </p>
+
+    <div class="fig" style="margin-top:24px">
+      <div class="fig-h">
+        <h3>구조별 적층 단면과 우리 부품의 위치</h3>
+        <p class="fig-sub">아래에서 위로 = 광원에서 화면 방향 · 테두리 강조 = 우리 함량 · 점선 취소 = 구조적으로 제거되는 계층</p>
+      </div>
+      <div class="fig-b">
+        <div class="stacks">
+
+          <div class="stk">
+            <div class="stk-cap">일반 Mini LED</div>
+            <div class="stk-tag">색변환 · 본류</div>
+            <div class="layers">
+              <div class="ly">LCD 패널</div>
+              <div class="ly ours">QD 색변환 필름</div>
+              <div class="ly ours">확산·프리즘 필름</div>
+              <div class="ly ours-bl">청색 Mini LED 어레이</div>
+            </div>
+            <div class="stk-foot" style="color:var(--conv)">백라이트 ✓ · 필름 ✓</div>
+          </div>
+
+          <div class="stk">
+            <div class="stk-cap">TCL SQD-miniLED</div>
+            <div class="stk-tag">색변환 · 고도화</div>
+            <div class="layers">
+              <div class="ly">LCD 패널</div>
+              <div class="ly ours"><strong>Super QD</strong> 색변환 필름</div>
+              <div class="ly ours">확산·프리즘 필름</div>
+              <div class="ly ours-bl">청색 Mini LED 어레이</div>
+            </div>
+            <div class="stk-foot" style="color:var(--conv)">백라이트 ✓ · 필름 ✓✓</div>
+          </div>
+
+          <div class="stk">
+            <div class="stk-cap">RGB Mini LED<br><span style="font-weight:500;color:var(--muted)">Sony True RGB · BOE RGBX</span></div>
+            <div class="stk-tag">직접발광 100–400μm</div>
+            <div class="layers">
+              <div class="ly">LCD 패널</div>
+              <div class="ly gone">QD 색변환 필름</div>
+              <div class="ly">혼색·균일도 계층 <span style="color:var(--rgb)">?</span></div>
+              <div class="ly ours-bl">RGB LED 어레이</div>
+            </div>
+            <div class="stk-foot" style="color:var(--rgb)">백라이트 ✓✓ · 필름 <span style="color:var(--zero)">0</span></div>
+          </div>
+
+          <div class="stk">
+            <div class="stk-cap">Samsung Micro RGB</div>
+            <div class="stk-tag">직접발광 &lt;100μm</div>
+            <div class="layers">
+              <div class="ly">LCD 패널</div>
+              <div class="ly gone">QD 색변환 필름</div>
+              <div class="ly">혼색·균일도 계층 <span style="color:var(--rgb)">?</span></div>
+              <div class="ly ours-bl">Micro RGB 어레이</div>
+            </div>
+            <div class="stk-foot" style="color:var(--rgb)">백라이트 ✓✓ · 필름 <span style="color:var(--zero)">0</span></div>
+          </div>
+
+          <div class="stk">
+            <div class="stk-cap">OLED · MicroLED<br><span style="font-weight:500;color:var(--muted)">LG Hyper Radiant · RGBY</span></div>
+            <div class="stk-tag">자발광</div>
+            <div class="layers">
+              <div class="ly emis">자발광 픽셀</div>
+              <div class="ly gone">백라이트 없음</div>
+              <div class="ly gone">광학필름 없음</div>
+            </div>
+            <div class="stk-foot" style="color:var(--zero)">우리 함량 0</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <p><strong>QDEF가 지워진 자리에 새로운 광학 요구가 생긴다.</strong>
+      RGB 백라이트는 서로 다른 색의 점광원을 LCD 도달 전에 균일하게 혼색시켜야 하며,
+      인접 존 간 <strong>색 헤일로(크로스토크)</strong>가 구조적 약점으로 확인된다. 헤일로를 줄이려는 조정은
+      백라이트 균일도를 해치고 열 관리 부담을 키운다.</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:10px">
+      다만 각 사가 이 문제를 <em>필름으로</em> 푸는지 <em>구동·배광 설계로</em> 푸는지는 확인하지 못했다 — 권고 3순위가 가설에 머무는 이유.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 주장 vs 실측 ══ -->
+<section class="stratum">
+  <div class="wrap">
+    <p class="eyebrow">증거 규율</p>
+    <h2>측정 조건이 없는 nits는 수치가 아니다</h2>
+    <p>
+      TCL X11L의 홍보 수치와 독립 실측 사이에는 <strong>약 11배</strong> 차이가 있다.
+      아래 다섯 값은 <em>모두 사실</em>이며 측정 조건만 다르다. 이것이 본 조사가 모든 제조사 주장을
+      결론의 근거에서 배제하는 이유다.
+    </p>
+
+    <div class="fig" style="margin-top:24px">
+      <div class="fig-h">
+        <h3>TCL X11L — 주장 대 실측 피크 휘도</h3>
+        <p class="fig-sub">단위 nits · <span class="g v">V</span> 제조사 주장 <span class="g m">M</span> 제3자 실측</p>
+      </div>
+      <div class="fig-b">
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-lab">제조사 주장 <span class="g v">V</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:91.5%;background:var(--zero)"></div></div>
+            <div class="bar-val" style="color:var(--zero)">10,000</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lab">초단시간 소면적 부스트 <span class="g m">M</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--conv)"></div></div>
+            <div class="bar-val">10,900</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lab">HDR 10% 윈도우 <span class="g m">M</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:49.3%;background:var(--conv)"></div></div>
+            <div class="bar-val">5,369</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lab">고유 지속 피크 <span class="g m">M</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:41.3%;background:var(--conv)"></div></div>
+            <div class="bar-val">4,500</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-lab">HDR 100% 풀필드 <span class="g m">M</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:8.3%;background:var(--conv)"></div></div>
+            <div class="bar-val">904</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:22px">
+      <div class="card">
+        <h3>그리고 RGB가 색변환보다 밝지 않았다</h3>
+        <div class="tbl-wrap" style="margin-top:12px">
+          <table style="min-width:0">
+            <tr><th>측정 <span class="g m">M</span></th><th style="text-align:right">X11L<br><small style="font-weight:500;text-transform:none;letter-spacing:0">SQD 색변환</small></th><th style="text-align:right">R95H<br><small style="font-weight:500;text-transform:none;letter-spacing:0">Micro RGB</small></th></tr>
+            <tr><td>HDR 10% 윈도우</td><td class="num" style="color:var(--conv)">5,369</td><td class="num" style="color:var(--rgb)">1,541<br>~2,300</td></tr>
+            <tr><td>HDR 100% 풀필드</td><td class="num" style="color:var(--conv)">904</td><td class="num" style="color:var(--rgb)">654</td></tr>
+            <tr><td>BT.2020 실측</td><td class="num" style="color:var(--muted)">—</td><td class="num" style="color:var(--rgb)">93.3%</td></tr>
+          </table>
+        </div>
+        <p style="font-size:13px;margin-top:12px">R95H는 리뷰어 간 편차가 크지만 <strong>어느 값을 취해도 X11L보다 2배 이상 낮다.</strong> RGB 직접발광은 색변환 손실이 없다는 이론적 이점에도 <strong>실제 제품에서 휘도 우위로 이어지지 않았다.</strong></p>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--zero)">
+        <h3>검증에서 철회한 논거</h3>
+        <div class="tbl-wrap" style="margin-top:12px">
+          <table style="min-width:0">
+            <tr><th>TCL 자사 라인업 · 85인치</th><th style="text-align:right">가격</th></tr>
+            <tr><td><strong>X11L</strong> — SQD, 공식 플래그십</td><td class="num" style="color:var(--conv)">$7,999</td></tr>
+            <tr><td><strong>RM9L</strong> — RGB, 사전예약 런칭가</td><td class="num" style="color:var(--muted)">$8,000~</td></tr>
+            <tr><td><strong>RM9L</strong> — RGB, <strong>현재 정가</strong></td><td class="num" style="color:var(--rgb)">$7,999.99</td></tr>
+          </table>
+        </div>
+        <p style="font-size:13px;margin-top:12px">
+          초안은 "TCL이 RGB를 더 비싸게 매겼다"를 <strong>RGB 원가 열위</strong>의 근거로 삼았다.
+          교차 검증 결과 그 $8,000은 <strong>사전예약가</strong>였고, 현재 동일 85인치 정가는 사실상 같다(할인 시 RGB가 더 싸다).
+        </p>
+        <p style="font-size:13px;margin-top:8px">
+          <strong>→ RGB의 원가 열위는 입증되지 않았다.</strong> RGB를 권고하지 않는 근거는 원가가 아니라 <strong>절대 물량</strong>이다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 물량 ══ -->
+<section class="stratum">
+  <div class="wrap">
+    <p class="eyebrow">부품 수요의 착지점</p>
+    <h2>성장률과 절대량을 혼동하면 안 된다</h2>
+    <p>
+      RGB의 +500%는 110만 대라는 작은 베이스 위의 증가다. 2030년 710만 대는 전체 시장의 <strong>약 3.6%</strong>다.
+      같은 기간 Mini LED는 <strong>1,200만 대 이상 순증</strong>한다 — RGB의 2030년 전체 물량보다 큰 증분이다.
+    </p>
+
+    <div class="fig" style="margin-top:24px">
+      <div class="fig-h">
+        <h3>구조별 출하 궤적 2026 → 2030</h3>
+        <p class="fig-sub">단위 백만 대 · <strong style="color:var(--ink)">진한 구간 = 2026년 실적</strong>, 연한 연장 구간 = 2030년까지의 증가분 · <span class="g">T</span> Omdia 2026-06 · 전체 시장 1억 9,481만 대 기준</p>
+      </div>
+      <div class="fig-b">
+        <div class="traj">
+          <div class="tr">
+            <div class="tr-name">Mini LED<small>색변환 유지 · 우리 함량 최대</small></div>
+            <div class="tr-plot" title="Mini LED — 2026년 1,800만 대 → 2030년 3,000만 대 (순증 1,200만)">
+              <div class="tr-bar a" style="width:100%;background:var(--conv)"></div>
+              <div class="tr-bar" style="width:60%;background:var(--conv)"></div>
+              <div class="tr-arrow">18.0 → 30.0 · <strong style="color:var(--conv)">+12.0 순증</strong></div>
+            </div>
+          </div>
+          <div class="tr">
+            <div class="tr-name">RGB LED<small>필름 함량 0</small></div>
+            <div class="tr-plot" title="RGB LED — 2026년 110만 대 → 2030년 710만 대 (순증 600만, 전체 시장의 3.6%)">
+              <div class="tr-bar a" style="width:23.7%;background:var(--rgb)"></div>
+              <div class="tr-bar" style="width:3.7%;background:var(--rgb)"></div>
+              <div class="tr-arrow">1.1 → 7.1 · +6.0 순증 · <strong>전체의 3.6%</strong></div>
+            </div>
+          </div>
+          <div class="tr">
+            <div class="tr-name">OLED<small>우리 함량 0</small></div>
+            <div class="tr-plot" title="OLED — 2026·2030년 모두 약 690만 대. 순증 없음">
+              <div class="tr-bar a" style="width:23%;background:var(--emis)"></div>
+              <div class="tr-bar" style="width:23%;background:var(--emis)"></div>
+              <div class="tr-arrow">6.9 → 6.9 · <strong>순증 0 · 점유율 9%로 하락</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:22px">
+      <div class="card">
+        <h3>OLED는 위협이지만 커지지 않는 위협이다</h3>
+        <p style="font-size:14px;margin-top:8px">
+          자발광에는 백라이트도 광학필름도 없다. 그러나 OLED 출하는 2030년까지 정체하고 점유율은 <strong>9%로 하락</strong>하며,
+          성장이 실제로 일어나는 <strong>85인치 이상 구간에서 OLED는 0.2%</strong>, 약 1,066대로 사실상 부재하다.
+        </p>
+        <p style="font-size:13px;color:var(--muted);margin-top:10px">
+          실무 함의 — 사내에서 "프리미엄에 집중" 논의가 나오면 반드시 <strong style="color:var(--ink)">프리미엄 LCD</strong>로 한정해야 한다.
+        </p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--zero)">
+        <h3>판정하지 못한 것</h3>
+        <p style="font-size:14px;margin-top:8px">
+          <strong>구조별 세트당 부품 함량가(달러)</strong>는 공개 자료에 존재하지 않는다. 따라서 위 표는 <strong>물량 기준이며 금액 기준이 아니다.</strong>
+          RGB가 세트당 훨씬 비싼 부품을 쓴다면 금액 그림은 달라질 수 있다.
+        </p>
+        <p style="font-size:13px;color:var(--muted);margin-top:10px">
+          이 공백은 <strong style="color:var(--ink)">사내 원가 데이터로 즉시 해소</strong>되며, 해소되는 순간
+          "RGB 전환이 순이익인가 순손실인가"가 금액 기준으로 판정된다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 권고 ══ -->
+<section class="stratum">
+  <div class="wrap">
+    <p class="eyebrow">권고</p>
+    <h2>플래그십 노선 전쟁은 우리 물량이 걸린 싸움이 아니다</h2>
+    <p>
+      RGB 진영이든 SQD 진영이든, 양쪽 모두의 압도적 물량은 <strong>일반 Mini LED</strong>다.
+      그리고 일반 Mini LED는 청색 LED + QD 변환 구조 — <strong>우리 두 사업이 모두 살아 있는 유일한 구조</strong>다.
+    </p>
+
+    <div class="recs" style="margin-top:24px">
+      <div class="rec">
+        <div class="rec-n">1</div>
+        <div>
+          <h3>화이트 Mini LED 백라이트 원가 절감 <span class="g">T</span></h3>
+          <p>물량이 압도적이고(2030년 3,000만 대), 두 사업이 모두 살아 있으며, 시장이 요구하는 것이 성능이 아니라 원가다.
+          레버: 능동행렬(AM) 구동 전환, 전사·본딩 수율, 고효율 드라이버 IC, 단층 알루미늄 기판, 고전압 칩.
+          <strong>65인치 1,000존에 칩 10만 개 이상 — 수율 1%p가 곧 원가다.</strong></p>
+        </div>
+      </div>
+      <div class="rec">
+        <div class="rec-n">2</div>
+        <div>
+          <h3>QD·광학필름 성능 향상 <span class="g m">M</span></h3>
+          <p>TCL SQD가 실증한 것은 <strong>RGB 없이도 색변환 방식으로 최상급 성능에 도달한다</strong>는 것이다 — 실측에서 2배 이상 밝았다.
+          색변환 방식이 성능 한계 때문에 밀려나는 것이 아니므로, 우리 필름 사업에 방어가 아니라 공격 기회다.
+          단 목표 사양은 TCL 마케팅이 아니라 <strong>실측 기준</strong>으로 잡는다.</p>
+        </div>
+      </div>
+      <div class="rec">
+        <div class="rec-n">3</div>
+        <div>
+          <h3>RGB 혼색 균일도·크로스토크 억제 광학 솔루션 <span class="g v">가설</span></h3>
+          <p>QDEF가 지워진 자리에 생기는 새로운 광학 요구이며, 우리 필름 역량이 RGB 진영으로 이전될 수 있는 <strong>유일한 지점</strong>이자 QDEF 소멸에 대한 헤지다.
+          아직 가설이므로 <strong>소규모 탐색 투자로 시작하고 고객 인터뷰로 검증 후 확대</strong>한다.</p>
+        </div>
+      </div>
+      <div class="rec" style="border-left-color:var(--muted);background:var(--surface-2);box-shadow:none">
+        <div class="rec-n" style="font-size:15px;padding-top:5px">모니터링</div>
+        <div>
+          <h3>다원색(4원색) 백라이트 — <span style="color:var(--muted);font-weight:600">권고 아님</span> <span class="g v">V</span></h3>
+          <p>시안·황색 추가는 구동 채널과 혼색 난이도를 올리므로 우리에게 상방 요인이다.
+          <strong>그러나 근거가 제조사 발표뿐이고, 본 분석의 규칙상 <span class="g v">V</span>는 권고의 근거가 될 수 없다.</strong>
+          현재 Hisense 단독이며 실측도 물량 전망도 없다 — 타사 채택이나 조사기관 전망이 나오면 <span class="g">T</span>로 올라가고 그때 권고로 승격한다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:26px">
+      <div class="card">
+        <h3 style="margin-bottom:14px">의도적으로 권고하지 않는 것</h3>
+        <ul class="no-list">
+          <li><span><strong>RGB로의 사업 재편</strong> — 2030년에도 물량의 3.6%, 실측 우위 미확인. <em>단 원가 열위는 입증되지 않았으므로 마진 관점의 선택적 참여는 별개</em></span></li>
+          <li><span><strong>OLED 관련 일체</strong> — 함량 0. 시장이 아니라 비시장</span></li>
+          <li><span><strong>B2B·사이니지 진입</strong> — 요구 사양(50,000시간 수명·번인 내성)이 근본적으로 다르고 독립 데이터 부재</span></li>
+          <li><span><strong>국내 시장 기반 전략</strong> — 내수 데이터 미공개, SDC·LGD LCD 철수로 국내 고객 기반이 얇다</span></li>
+          <li><span><strong>"소비자 선호 화질"을 개발 목표로 삼는 것</strong> — 소비자 불만 목록에 백라이트가 없다</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px">답을 바꿀 트리거</h3>
+        <div class="tbl-wrap">
+          <table style="min-width:0;font-size:13px">
+            <tr><td style="padding-left:0"><strong>TCL이 2027 플래그십에서 SQD를 버리고 RGB 채택</strong></td><td style="color:var(--zero);font-weight:640">2순위 전제 붕괴</td></tr>
+            <tr><td style="padding-left:0">RGB SKU가 $1,000–2,000 중가로 확산</td><td style="color:var(--muted)">1·3순위 재배열</td></tr>
+            <tr><td style="padding-left:0">DRAM 계약가 정상화</td><td style="color:var(--muted)">1순위 완화</td></tr>
+            <tr><td style="padding-left:0">$800 미만 Mini LED 채용률 상승 확인</td><td style="color:var(--conv);font-weight:640">1순위 강화</td></tr>
+            <tr><td style="padding-left:0">4원색을 타사가 추종</td><td style="color:var(--muted)">4순위 격상</td></tr>
+            <tr><td style="padding-left:0;border-bottom:none">Omdia RGB 물량 전망 상향</td><td style="border-bottom:none;color:var(--muted)">전면 재검토</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:var(--ink)">증거 등급</strong> — <span class="g m">M</span> 실측(제3자, 측정 조건 명시) · <span class="g">T</span> 조사기관 추적치 · <span class="g v">V</span> 제조사 주장 <em>결론 근거 불가</em> · <span class="g">E</span> 우리 추정 · <span class="g v">X</span> 확인 실패</p>
+    <p style="margin-top:12px">
+      공개 웹 자료만 사용했다. 세트사·패널사의 실제 소싱 결정, 계약 단가, 미공개 로드맵은 접근 불가하다.
+      "소비자 어필 → 판매량" 인과를 분리한 공개 데이터는 존재하지 않으므로, 본 분석은 출하 믹스라는 현시선호로 우회 추론하며 이를 인과로 포장하지 않는다.
+      모든 수치의 출처·측정 조건·상충 기록은 <strong style="color:var(--ink)">EVIDENCE.md</strong>에, 토론 8건과 판정 근거는 <strong style="color:var(--ink)">REPORT.md</strong>에 있다.
+    </p>
+  </div>
+</footer>
