@@ -1,0 +1,664 @@
+<title>하이드로리튬 투자 분석</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#F4F6F5; --surface:#FFFFFF; --surface-2:#EAEEEC; --surface-3:#E1E7E4;
+  --ink:#101917; --ink-2:#46534F; --ink-3:#6E7C78;
+  --rule:#D5DCD9; --rule-strong:#BCC7C3;
+  --accent:#0B6B62; --accent-soft:#DCEBE8;
+  --s1:#009B8A; --s1-fill:rgba(0,155,138,.14);
+  --s2:#C0392B; --s2-fill:rgba(192,57,43,.14);
+  --critical:#A3271B; --critical-bg:#F7E7E4;
+  --caution:#8A6008; --caution-bg:#F8EFDC;
+  --good:#2A6B3C; --good-bg:#E2EFE4;
+  --shadow:0 1px 2px rgba(16,25,23,.05), 0 8px 24px -12px rgba(16,25,23,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1413; --surface:#141B1A; --surface-2:#1C2523; --surface-3:#232E2C;
+    --ink:#E6ECE9; --ink-2:#A9B6B2; --ink-3:#7D8B87;
+    --rule:#2A3634; --rule-strong:#3A4846;
+    --accent:#4FD1BE; --accent-soft:#16302C;
+    --s1:#00A894; --s1-fill:rgba(0,168,148,.18);
+    --s2:#E05A48; --s2-fill:rgba(224,90,72,.18);
+    --critical:#F08272; --critical-bg:#2E1A16;
+    --caution:#D9A441; --caution-bg:#2C2313;
+    --good:#6BBF7F; --good-bg:#16271A;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1413; --surface:#141B1A; --surface-2:#1C2523; --surface-3:#232E2C;
+  --ink:#E6ECE9; --ink-2:#A9B6B2; --ink-3:#7D8B87;
+  --rule:#2A3634; --rule-strong:#3A4846;
+  --accent:#4FD1BE; --accent-soft:#16302C;
+  --s1:#00A894; --s1-fill:rgba(0,168,148,.18);
+  --s2:#E05A48; --s2-fill:rgba(224,90,72,.18);
+  --critical:#F08272; --critical-bg:#2E1A16;
+  --caution:#D9A441; --caution-bg:#2C2313;
+  --good:#6BBF7F; --good-bg:#16271A;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-weight:400; font-size:16px; line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:820px; margin:0 auto; padding:0 24px 96px}
+@media(max-width:640px){ .wrap{padding:0 16px 64px} }
+
+/* ---------- masthead ---------- */
+.masthead{
+  border-bottom:2px solid var(--ink);
+  padding:40px 0 18px; margin-bottom:36px;
+  display:flex; flex-direction:column; gap:18px;
+}
+.kicker{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:500;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--ink-3);
+  display:flex; flex-wrap:wrap; gap:8px 18px;
+}
+.masthead h1{
+  font-family:"Nanum Myeongjo",serif; font-weight:800;
+  font-size:clamp(2.1rem,6.5vw,3.3rem); line-height:1.12; letter-spacing:-.02em;
+  margin:0; text-wrap:balance;
+}
+.masthead h1 .code{
+  font-family:"IBM Plex Mono",monospace; font-size:.42em; font-weight:500;
+  color:var(--ink-3); letter-spacing:0; vertical-align:.5em; margin-left:.5em;
+}
+.sub{font-size:1.02rem; color:var(--ink-2); margin:0; max-width:56ch}
+
+/* ---------- verdict ---------- */
+.verdict{
+  background:var(--surface); border:1px solid var(--rule);
+  border-left:4px solid var(--critical);
+  border-radius:2px; padding:22px 24px; margin:0 0 40px;
+  box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:10px;
+}
+.verdict .label{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--critical);
+}
+.verdict .call{
+  font-family:"Nanum Myeongjo",serif; font-weight:700;
+  font-size:clamp(1.35rem,4vw,1.8rem); line-height:1.35; margin:0; text-wrap:balance;
+}
+.verdict .note{font-size:.94rem; color:var(--ink-2); margin:0}
+
+/* ---------- thesis ---------- */
+.thesis{
+  margin:0 0 44px; padding:30px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+}
+.thesis blockquote{
+  margin:0; font-family:"Nanum Myeongjo",serif; font-weight:700;
+  font-size:clamp(1.5rem,5vw,2.15rem); line-height:1.42; letter-spacing:-.01em;
+  text-wrap:balance;
+}
+.thesis blockquote em{font-style:normal; color:var(--accent); }
+.thesis p{margin:16px 0 0; color:var(--ink-2); font-size:.98rem; max-width:60ch}
+
+/* ---------- sections ---------- */
+section{margin:0 0 56px; scroll-margin-top:24px}
+.sec-head{display:flex; align-items:baseline; gap:14px; margin:0 0 20px;
+  padding-bottom:10px; border-bottom:1px solid var(--rule-strong)}
+.sec-num{
+  font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:600;
+  color:var(--accent); letter-spacing:.1em; flex:none; padding-top:.35em;
+}
+.sec-head h2{
+  font-family:"Nanum Myeongjo",serif; font-weight:700;
+  font-size:clamp(1.35rem,3.6vw,1.7rem); line-height:1.3; margin:0; letter-spacing:-.01em;
+}
+h3{font-family:"Nanum Myeongjo",serif; font-weight:700; font-size:1.12rem;
+  margin:32px 0 10px; letter-spacing:-.005em}
+p{margin:0 0 14px}
+a{color:var(--accent); text-underline-offset:3px; text-decoration-thickness:1px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:2px}
+strong{font-weight:600; color:var(--ink)}
+
+/* ---------- evidence grade chips ---------- */
+.g{
+  font-family:"IBM Plex Mono",monospace; font-size:10px; font-weight:600;
+  letter-spacing:.06em; padding:2px 6px; border-radius:2px;
+  vertical-align:.14em; white-space:nowrap; border:1px solid transparent;
+}
+.g-m{background:var(--accent-soft); color:var(--accent); border-color:var(--accent)}
+.g-t{background:var(--surface-2); color:var(--ink-2); border-color:var(--rule-strong)}
+.g-v{background:var(--caution-bg); color:var(--caution); border-color:var(--caution)}
+.g-e{background:var(--surface-2); color:var(--ink-3); border-color:var(--rule)}
+.g-x{background:var(--critical-bg); color:var(--critical); border-color:var(--critical)}
+
+/* ---------- pillars ---------- */
+.pillars{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:0 0 8px}
+@media(max-width:760px){ .pillars{grid-template-columns:1fr} }
+.pillar{
+  background:var(--surface); border:1px solid var(--rule); border-radius:2px;
+  padding:20px; display:flex; flex-direction:column; gap:8px;
+}
+.pillar .cap{
+  font-family:"IBM Plex Mono",monospace; font-size:10px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3);
+}
+.pillar .verd{font-family:"Nanum Myeongjo",serif; font-weight:700; font-size:1.18rem; line-height:1.3}
+.pillar.pos .verd{color:var(--s1)}
+.pillar.neg .verd{color:var(--s2)}
+.pillar p{margin:0; font-size:.9rem; color:var(--ink-2); line-height:1.6}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto; margin:0 0 18px; border:1px solid var(--rule); border-radius:2px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:440px; font-size:.9rem}
+th,td{padding:11px 14px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{
+  font-family:"IBM Plex Mono",monospace; font-size:10px; font-weight:600;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3);
+  background:var(--surface-2); border-bottom:1px solid var(--rule-strong); white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right; font-family:"IBM Plex Mono",monospace;
+  font-variant-numeric:tabular-nums; white-space:nowrap}
+td.neg{color:var(--s2); font-weight:500}
+td.pos{color:var(--s1); font-weight:500}
+caption{caption-side:bottom; padding:10px 14px; font-size:.8rem; color:var(--ink-3); text-align:left}
+
+/* ---------- callout ---------- */
+.callout{
+  background:var(--surface-2); border:1px solid var(--rule);
+  border-left:3px solid var(--accent); border-radius:2px;
+  padding:20px 22px; margin:0 0 20px;
+}
+.callout .ct{
+  font-family:"IBM Plex Mono",monospace; font-size:10px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:8px;
+}
+.callout p:last-child{margin-bottom:0}
+.callout.warn{border-left-color:var(--critical)}
+.callout.warn .ct{color:var(--critical)}
+
+/* ---------- figure / charts ---------- */
+figure{margin:0 0 22px; background:var(--surface); border:1px solid var(--rule);
+  border-radius:2px; padding:20px 22px 16px}
+figcaption{font-size:.82rem; color:var(--ink-3); margin-top:12px; line-height:1.55}
+.fig-title{font-family:"Nanum Myeongjo",serif; font-weight:700; font-size:1rem; margin:0 0 4px}
+.fig-sub{font-size:.82rem; color:var(--ink-3); margin:0 0 18px;
+  font-family:"IBM Plex Mono",monospace; letter-spacing:.04em}
+
+.cols{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:20px; padding-left:2px}
+.col{display:grid; grid-template-rows:auto 168px auto; gap:8px;
+  justify-items:center; min-width:0}
+.col .val{font-family:"IBM Plex Mono",monospace; font-size:.86rem; font-weight:600;
+  font-variant-numeric:tabular-nums; color:var(--ink)}
+.col .bar-area{align-self:stretch; display:flex; align-items:flex-end; justify-content:center;
+  border-bottom:1px solid var(--rule-strong)}
+.col .bar{width:100%; max-width:84px; background:var(--s1); border-radius:4px 4px 0 0;
+  transition:opacity .15s ease}
+.col:hover .bar{opacity:.78}
+.col .cat{font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--ink-3);
+  letter-spacing:.04em; text-align:center; line-height:1.35}
+
+.hbars{display:flex; flex-direction:column; gap:14px}
+.hbar .hl{display:flex; justify-content:space-between; align-items:baseline;
+  gap:12px; margin-bottom:5px; font-size:.85rem}
+.hbar .hl .nm{color:var(--ink-2)}
+.hbar .hl .vv{font-family:"IBM Plex Mono",monospace; font-weight:600;
+  font-variant-numeric:tabular-nums}
+.hbar .track{height:22px; background:var(--surface-2); border-radius:2px; overflow:hidden}
+.hbar .fill{height:100%; border-radius:0 4px 4px 0}
+.hbar.rev .fill{background:var(--s1)} .hbar.rev .vv{color:var(--s1)}
+.hbar.cost .fill{background:var(--s2)} .hbar.cost .vv{color:var(--s2)}
+
+/* price band */
+.band{padding:8px 0 0}
+.band-track{position:relative; height:8px; background:var(--surface-2);
+  border:1px solid var(--rule); border-radius:4px; margin:44px 0 8px}
+.band-range{position:absolute; top:0; bottom:0; background:var(--s1-fill);
+  border-left:2px solid var(--s1); border-right:2px solid var(--s1)}
+.mk{position:absolute; top:50%; transform:translate(-50%,-50%); z-index:2}
+.mk .dot{width:11px; height:11px; border-radius:50%; background:var(--ink);
+  border:2px solid var(--surface); box-shadow:0 0 0 1px var(--rule-strong)}
+.mk.now .dot{background:var(--s2); box-shadow:0 0 0 1px var(--s2)}
+.mk.cb .dot{background:var(--caution); box-shadow:0 0 0 1px var(--caution)}
+.mk .lb{position:absolute; left:50%; transform:translateX(-50%); bottom:20px;
+  white-space:nowrap; text-align:center; font-family:"IBM Plex Mono",monospace;
+  font-size:.7rem; line-height:1.35; color:var(--ink-2); letter-spacing:.02em}
+.mk .lb b{display:block; font-size:.78rem; font-weight:600; color:var(--ink)}
+.mk.now .lb b{color:var(--s2)} .mk.cb .lb b{color:var(--caution)}
+.mk.alt .lb{bottom:auto; top:20px}
+.band-scale{display:flex; justify-content:space-between;
+  font-family:"IBM Plex Mono",monospace; font-size:.72rem; color:var(--ink-3);
+  padding-top:34px; border-top:1px solid var(--rule); margin-top:52px}
+
+/* ---------- trigger checklist ---------- */
+.trig td.st{white-space:nowrap; font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:.8rem}
+.trig .no{color:var(--critical)}
+.trig .yes{color:var(--good)}
+.pill{display:inline-flex; align-items:center; gap:6px; padding:2px 9px; border-radius:99px;
+  font-family:"IBM Plex Mono",monospace; font-size:.72rem; font-weight:600; letter-spacing:.04em}
+.pill.no{background:var(--critical-bg); color:var(--critical)}
+.pill.yes{background:var(--good-bg); color:var(--good)}
+
+/* ---------- timeline ---------- */
+.tl{list-style:none; margin:0 0 20px; padding:0 0 0 26px; position:relative}
+.tl::before{content:""; position:absolute; left:6px; top:8px; bottom:8px; width:1px; background:var(--rule-strong)}
+.tl li{position:relative; padding:0 0 20px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:""; position:absolute; left:-24px; top:9px; width:9px; height:9px;
+  border-radius:50%; background:var(--surface); border:2px solid var(--rule-strong)}
+.tl li.hit::before{background:var(--critical); border-color:var(--critical)}
+.tl .d{font-family:"IBM Plex Mono",monospace; font-size:.76rem; color:var(--ink-3);
+  letter-spacing:.06em; display:block; margin-bottom:2px}
+.tl .t{font-weight:500}
+.tl li.hit .t{color:var(--critical); font-weight:600}
+
+/* ---------- rules list ---------- */
+.rules{list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:0}
+.rules li{display:grid; grid-template-columns:150px 1fr; gap:16px;
+  padding:12px 0; border-bottom:1px solid var(--rule); align-items:baseline}
+.rules li:last-child{border-bottom:none}
+.rules .k{font-family:"IBM Plex Mono",monospace; font-size:.76rem; font-weight:600;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3)}
+.rules .v{font-size:.94rem}
+@media(max-width:600px){ .rules li{grid-template-columns:1fr; gap:3px} }
+
+/* ---------- counter ---------- */
+.counter{border:1px solid var(--rule); border-radius:2px; background:var(--surface);
+  padding:18px 20px; margin:0 0 14px}
+.counter .q{font-family:"Nanum Myeongjo",serif; font-weight:700; font-size:1.02rem;
+  margin:0 0 8px; color:var(--ink)}
+.counter .a{margin:0; font-size:.92rem; color:var(--ink-2)}
+.counter .a b{color:var(--ink); font-weight:600}
+
+/* ---------- legend / footer ---------- */
+.legend{display:flex; flex-wrap:wrap; gap:8px 14px; margin:0 0 18px; font-size:.84rem; color:var(--ink-2)}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+footer{border-top:2px solid var(--ink); margin-top:24px; padding-top:20px;
+  font-size:.82rem; color:var(--ink-3); line-height:1.65}
+footer p{margin:0 0 8px}
+.disc{background:var(--surface-2); border:1px solid var(--rule); border-radius:2px;
+  padding:14px 16px; font-size:.82rem; color:var(--ink-2); margin-top:16px}
+code{font-family:"IBM Plex Mono",monospace; font-size:.86em;
+  background:var(--surface-2); padding:1px 5px; border-radius:2px; color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="kicker">
+      <span>KOSDAQ 101670</span><span>기준일 2026-08-26</span><span>2차전지 소재 · 리튬</span>
+    </div>
+    <h1>하이드로리튬<span class="code">101670</span></h1>
+    <p class="sub">펀더멘털 · 리튬 섹터 · 시장 분위기 · 차트를 통합한 공격적 투자 관점의 분석.</p>
+  </header>
+
+  <div class="verdict">
+    <div class="label">투자의견</div>
+    <p class="call">신규 매수 권고하지 않음 — 보유 중이라면 비중 축소</p>
+    <p class="note">리튬 섹터 강세론에 공격적으로 베팅하는 것은 합리적이다. 그 베팅을 이 종목으로 실행하는 것이 비합리적이다.</p>
+  </div>
+
+  <div class="thesis">
+    <blockquote>이 종목은 리튬 종목이 아니다.<br><em>소송 종목이다.</em></blockquote>
+    <p>자본총계 660.8억원의 대부분을 차지하는 금산공장에 대해 법원이 “리튬포어스에 반환하라”는 1심 전부패소 판결을 내렸고, 동산 인도분에는 <strong>가집행</strong>까지 붙었다. 리튬 가격이 얼마가 되든 이 판결이 확정되면 회사에 생산설비가 남지 않는다. 따라서 주가를 결정하는 1순위 변수는 탄산리튬 시세가 아니라 <strong>항소심 결과</strong>다.</p>
+  </div>
+
+  <!-- I -->
+  <section>
+    <div class="sec-head"><span class="sec-num">I</span><h2>세 개의 축</h2></div>
+    <div class="pillars">
+      <div class="pillar pos">
+        <span class="cap">섹터</span>
+        <span class="verd">진짜다</span>
+        <p>탄산리튬이 저점 대비 2.8배. 2026년은 공급 부족 원년으로 전망된다. <span class="g g-t">[T]</span></p>
+      </div>
+      <div class="pillar neg">
+        <span class="cap">회사</span>
+        <span class="verd">연료가 없다</span>
+        <p>원가율 359%. 만기 CB 30억을 갚지 못해 토지가 가압류됐다. <span class="g g-m">[M]</span></p>
+      </div>
+      <div class="pillar neg">
+        <span class="cap">소송</span>
+        <span class="verd">자산이 걸렸다</span>
+        <p>핵심 생산설비 반환 1심 판결. 가집행 선고. 항소 중. <span class="g g-m">[M]</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- II -->
+  <section>
+    <div class="sec-head"><span class="sec-num">II</span><h2>펀더멘털 — 원가율 359%</h2></div>
+
+    <figure>
+      <p class="fig-title">2025년 리튬사업 부문 — 팔수록 손해나는 구조</p>
+      <p class="fig-sub">단위: 억원 · 출처 사업보고서 기반 보도</p>
+      <div class="hbars">
+        <div class="hbar rev">
+          <div class="hl"><span class="nm">매출액</span><span class="vv">33.6억</span></div>
+          <div class="track"><div class="fill" style="width:27.8%"></div></div>
+        </div>
+        <div class="hbar cost">
+          <div class="hl"><span class="nm">매출원가</span><span class="vv">120.9억</span></div>
+          <div class="track"><div class="fill" style="width:100%"></div></div>
+        </div>
+      </div>
+      <figcaption>매출총손실 <strong>-87.3억원</strong>. 100원어치를 팔면 359원의 원가가 나간다. 매출이 늘수록 손실이 커지는 구조다. <span class="g g-m">[M]</span></figcaption>
+    </figure>
+
+    <div class="tw">
+      <table>
+        <caption>연결 기준. 2024년 영업이익은 매출액을 초과해 성립 불가 — 결론에 사용하지 않음.</caption>
+        <thead><tr><th>항목</th><th class="num">2024</th><th class="num">2025</th><th class="num">2026 1Q</th></tr></thead>
+        <tbody>
+          <tr><td>매출액</td><td class="num">84.67억</td><td class="num">33.69억</td><td class="num">10억</td></tr>
+          <tr><td>영업손익</td><td class="num">+91.46억 <span class="g g-x">[X]</span></td><td class="num neg">-150.99억</td><td class="num neg">-34억</td></tr>
+          <tr><td>당기순손익</td><td class="num neg">-176.50억</td><td class="num neg">-310 ~ -347억 <span class="g g-x">[X]</span></td><td class="num neg">손실 확대</td></tr>
+          <tr><td>전년비 매출</td><td class="num">—</td><td class="num neg">-60.2%</td><td class="num neg">-41.2%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>재무상태표에서의 반전</h3>
+    <p>예상과 달리 이 회사는 <strong>자본잠식이 아니다.</strong> 2025년 말 자본총계 660.8억이 자본금 113.0억을 크게 웃돌고, 부채비율은 <strong>29.6%</strong>로 오히려 낮다 <span class="g g-m">[M]</span>. 장부상으로는 건전해 보인다.</p>
+
+    <div class="callout warn">
+      <div class="ct">그러나 이것은 함정이다</div>
+      <p>부채비율 29.6%인 회사가 <strong>30억원을 갚지 못해 토지가 가압류</strong>됐다. 감사인은 계속기업 존속능력에 대한 중요한 불확실성을 지적했다. 재무구조 문제가 아니라 <strong>유동성 고갈</strong> 문제다.</p>
+      <p>그리고 자산 856억의 실체는 금산공장이다. 그 자산에 대해 법원은 반환 판결을 내렸다. <strong>낮은 부채비율은 자산이 회사 것일 때만 의미가 있다.</strong></p>
+    </div>
+
+    <h3>60일에 네 번의 조달</h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>시점</th><th>방식</th><th class="num">규모</th><th class="num">전환가</th></tr></thead>
+        <tbody>
+          <tr><td>2026-02-20</td><td>제3자배정 유상증자</td><td class="num">공시</td><td class="num">—</td></tr>
+          <tr><td>2026-03-03</td><td>유상증자 <span style="color:var(--ink-3)">— “원재료 확보 및 인건비”</span></td><td class="num">5.5억</td><td class="num">—</td></tr>
+          <tr><td>2026-03-19</td><td>3회차 CB</td><td class="num">1.6억</td><td class="num">1,962원</td></tr>
+          <tr><td>2026-04-22</td><td>5회차 CB</td><td class="num">2.5억</td><td class="num">2,245원</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>분기 영업손실이 34억인 회사가 <strong>2억 5천만원 단위로</strong> 운전자금을 조달한다. 연명 자금이지 성장 자금이 아니다 <span class="g g-m">[M]</span>.</p>
+  </section>
+
+  <!-- III -->
+  <section>
+    <div class="sec-head"><span class="sec-num">III</span><h2>결정적 변수 — 금산공장 소송</h2></div>
+
+    <ul class="tl">
+      <li><span class="d">2024-08-29</span><span class="t">하이드로리튬 ↔ 리튬플러스, 금산공장 386억원 자산양수도 계약</span></li>
+      <li><span class="d">2024년 말</span><span class="t">리튬포어스(구 어반리튬), 사해행위취소소송 제기</span></li>
+      <li class="hit"><span class="d">1심 선고</span><span class="t">수원지법 성남지원 — 리튬포어스 전부승소. 소유권이전등기·근저당권 말소, 동산 일체 인도, <strong>가집행 선고</strong></span></li>
+      <li><span class="d">2026-04-15</span><span class="t">하이드로리튬, 판결문 수령</span></li>
+      <li><span class="d">2026-04-27</span><span class="t">항소 제기 — 선고 일정 확인 실패 <span class="g g-x">[X]</span></span></li>
+    </ul>
+
+    <div class="callout warn">
+      <div class="ct">가집행이 핵심이다</div>
+      <p>확정판결 전에도 집행할 수 있다는 뜻이다. <strong>항소심 결과를 기다리지 않고 생산설비가 인도될 수 있다.</strong></p>
+    </div>
+
+    <div class="tw">
+      <table>
+        <caption>추정 <span class="g g-e">[E]</span>. 400억 자산 제거를 자본총계에서 단순 차감. 세효과·부채 조정 미반영.</caption>
+        <thead><tr><th>항목</th><th class="num">현재</th><th class="num">항소심 패소 시</th></tr></thead>
+        <tbody>
+          <tr><td>자본총계</td><td class="num">660.8억</td><td class="num neg">약 260억</td></tr>
+          <tr><td>시가총액</td><td class="num">약 792억</td><td class="num">792억 (불변 가정)</td></tr>
+          <tr><td>PBR</td><td class="num">약 1.2배</td><td class="num neg">약 3.0배</td></tr>
+          <tr><td>리튬 생산설비</td><td class="num pos">보유</td><td class="num neg">없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>숫자보다 중요한 것은 마지막 줄이다. 패소하면 <strong>이 회사는 리튬 회사가 아니다.</strong> 캐나다 계약도, 리튬 가격 상승도 의미를 잃는다 — 전환할 공장이 없기 때문이다.</p>
+
+    <div class="callout">
+      <div class="ct">비대칭성의 방향</div>
+      <p>항소심 <strong>승소는 “원래 있던 자산을 지키는 것”</strong>이라 상방이 제한적이다. 반면 <strong>패소는 사업 기반 자체를 제거</strong>한다. 이기면 제자리, 지면 파괴다. 공격적 투자자가 찾는 비대칭은 이것의 정반대 방향이다.</p>
+    </div>
+  </section>
+
+  <!-- IV -->
+  <section>
+    <div class="sec-head"><span class="sec-num">IV</span><h2>섹터 — 리튬 사이클은 진짜다</h2></div>
+
+    <figure>
+      <p class="fig-title">중국 탄산리튬 현물가</p>
+      <p class="fig-sub">단위: USD / 톤</p>
+      <div class="cols">
+        <div class="col" title="2025년 6월 · 톤당 $8,100">
+          <span class="val">$8,100</span>
+          <div class="bar-area"><div class="bar" style="height:35%"></div></div>
+          <span class="cat">2025-06<br>저점</span>
+        </div>
+        <div class="col" title="2026년 1월 · 톤당 $23,000">
+          <span class="val">$23,000</span>
+          <div class="bar-area"><div class="bar" style="height:100%"></div></div>
+          <span class="cat">2026-01<br>고점</span>
+        </div>
+        <div class="col" title="2026년 8월 현재 · 톤당 $22,700">
+          <span class="val">$22,700</span>
+          <div class="bar-area"><div class="bar" style="height:98.7%"></div></div>
+          <span class="cat">2026-08<br>현재</span>
+        </div>
+      </div>
+      <figcaption>저점 대비 약 <strong>2.8배</strong>. 2026년 2월에는 30일간 68% 급등했다. “리튬의 겨울”은 끝났다는 것이 시장의 공통 인식이다. <span class="g g-t">[T]</span></figcaption>
+    </figure>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>기관 / 항목</th><th>2026년 전망</th></tr></thead>
+        <tbody>
+          <tr><td>모건스탠리</td><td>LCE 기준 <strong>8만 톤 부족</strong></td></tr>
+          <tr><td>UBS</td><td>LCE 기준 <strong>2.2만 톤 부족</strong></td></tr>
+          <tr><td>ESS 부문 리튬 수요</td><td><strong>+55%</strong> 증가</td></tr>
+          <tr><td>수요 주도권</td><td>EV → <strong>ESS · AI 데이터센터 백업전력</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>수요 기반이 구조적으로 넓어졌다. 전기차 수요 둔화가 2023~2025년 리튬 폭락의 주범이었다면, 이제는 <strong>AI 인프라 투자라는 별개의 축</strong>이 생겼다 <span class="g g-t">[T]</span>.</p>
+
+    <div class="callout warn">
+      <div class="ct">그러나 — 이 회사에는 전달되지 않는다</div>
+      <p>원가율 359%를 판가 상승만으로 해소하려면 톤당 <strong>약 $81,000</strong>이 필요하다 <span class="g g-e">[E]</span>. 현재 $22,700의 3.6배이며, 2022년 말 역사적 고점 수준이다. 이를 기준선으로 삼는 투자 논리는 성립하지 않는다.</p>
+      <p>현실적 경로는 가격이 아니라 <strong>가동률</strong>이다. 그러려면 원재료 운전자금이 필요하고, 그 돈이 없다는 것이 이 회사의 상태다. <strong>병목은 리튬 가격이 아니라 운전자금이다.</strong></p>
+    </div>
+  </section>
+
+  <!-- V -->
+  <section>
+    <div class="sec-head"><span class="sec-num">V</span><h2>수급 — 회전율 51%</h2></div>
+
+    <p>2026년 4월 21일, 캐나다 계약 재부각으로 주가가 <strong>+12.53%</strong> 급등하며 VI가 발동했다. 그날 거래량은 <strong>2,891만 주</strong>, 거래대금 <strong>649억원</strong>이었다 <span class="g g-m">[M]</span>.</p>
+
+    <p>상장주식수가 56,777,187주다. 하루 거래량 2,891만 주는 <strong>회전율 약 51%</strong> — 발행주식의 절반이 하루에 손바뀜했다는 뜻이다 <span class="g g-e">[E]</span>. 이것은 투자 수급이 아니라 <strong>단기 트레이딩 자금</strong>이다. 뉴스가 소멸하면 같은 속도로 빠져나간다.</p>
+
+    <div class="callout">
+      <div class="ct">캐나다 계약의 등급은 [V]다</div>
+      <p>2025-12-11 프레어리리튬과 체결한 것은 <strong>바인딩 HOA</strong>(기본합의서)이며 본계약이 아니다. 1단계 실제 규모는 <strong>데모플랜트 150톤</strong>이고, “연 3,600톤”은 계약 물량이 아니라 <strong>성공 시 목표치</strong>다. 프레어리리튬의 자원량·경제성·자금조달 상태는 독립 검증하지 못했다 <span class="g g-x">[X]</span>.</p>
+      <p>본 분석의 규율상 <span class="g g-v">[V]</span> 등급은 결론의 근거가 될 수 없다. 주가를 12.53% 움직인 <strong>재료</strong>이지 <strong>실적</strong>이 아니다.</p>
+    </div>
+  </section>
+
+  <!-- VI -->
+  <section>
+    <div class="sec-head"><span class="sec-num">VI</span><h2>차트 — 저점권에 붙어 있다</h2></div>
+
+    <figure>
+      <p class="fig-title">52주 밴드와 주요 가격대</p>
+      <p class="fig-sub">단위: 원 · CB 전환가는 오버행 저항</p>
+      <div class="band">
+        <div class="band-track">
+          <div class="band-range" style="left:0%; right:0%"></div>
+          <div class="mk" style="left:0%"><div class="lb"><b>1,270</b>52주 최저</div><div class="dot"></div></div>
+          <div class="mk now alt" style="left:5.2%"><div class="lb"><b>~1,395</b>추정 현재가</div><div class="dot"></div></div>
+          <div class="mk cb" style="left:28.6%"><div class="lb"><b>1,962</b>3회차 CB</div><div class="dot"></div></div>
+          <div class="mk cb alt" style="left:40.2%"><div class="lb"><b>2,245</b>5회차 CB</div><div class="dot"></div></div>
+          <div class="mk" style="left:100%"><div class="lb"><b>3,695</b>52주 최고</div><div class="dot"></div></div>
+        </div>
+        <div class="band-scale"><span>1,270원</span><span>3,695원</span></div>
+      </div>
+      <figcaption>추정 현재가가 52주 최저 대비 불과 <strong>약 3~10% 위</strong>다. 반등하더라도 1,962원·2,245원 CB 전환가에서 <strong>물량 부담</strong>이 발생한다. <span class="g g-e">[E]</span></figcaption>
+    </figure>
+
+    <p><strong>바닥 다지기인가, 하락 추세 지속인가.</strong> 본 분석은 후자에 무게를 둔다. 이유는 차트가 아니라 펀더멘털이다 — 저점권 횡보를 지탱할 실적 개선이 없고(2026 1Q 손실 확대), 오히려 <strong>항소심이라는 미해결 악재가 앞에</strong> 놓여 있다. 주가가 싸 보이는 것과 바닥인 것은 다르다.</p>
+
+    <p>한 투자 플랫폼 집계 기준 이용자 평균 매입단가는 <strong>12,273원</strong>, 현재 <strong>-88.6%</strong>다 <span class="g g-t">[T]</span>. 2022~2023년 리튬 테마 고점 구간의 매물이 상단 저항으로 남아 있다.</p>
+  </section>
+
+  <!-- VII -->
+  <section>
+    <div class="sec-head"><span class="sec-num">VII</span><h2>공격적 시나리오 — 요청받은 것</h2></div>
+
+    <p>이것은 투자가 아니라 <strong>이벤트 트레이딩</strong>이다. 기업가치 성장이 아니라 단일 법적 사건의 결과에 베팅하는 구조이므로, 밸류에이션이 아니라 <strong>사건 확률</strong>의 대상이다.</p>
+
+    <h3>진입 트리거 — 6개 중 1개 충족</h3>
+    <div class="tw">
+      <table class="trig">
+        <thead><tr><th>조건</th><th>상태</th></tr></thead>
+        <tbody>
+          <tr><td>항소심 승소 또는 리튬포어스와 합의</td><td class="st"><span class="pill no">미충족</span></td></tr>
+          <tr><td>100억원 이상 단일 자본확충</td><td class="st"><span class="pill no">미충족 · 최대 9억</span></td></tr>
+          <tr><td>만기 CB 30억 상환 + 가압류 해제</td><td class="st"><span class="pill no">미충족</span></td></tr>
+          <tr><td>분기 매출총이익 흑자 전환 (원가율 &lt;100%)</td><td class="st"><span class="pill no">미충족</span></td></tr>
+          <tr><td>캐나다 데모플랜트 실제 가동 <span class="g g-v">[V]</span>→<span class="g g-m">[M]</span></td><td class="st"><span class="pill no">미충족</span></td></tr>
+          <tr><td>탄산리튬 톤당 $20,000 이상 유지</td><td class="st"><span class="pill yes">충족</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>유일하게 충족된 것이 <strong>회사가 통제할 수 없는 외부 변수</strong>라는 점이 이 종목의 상태를 요약한다.</p>
+
+    <h3>그럼에도 진입한다면</h3>
+    <ul class="rules">
+      <li><span class="k">포지션 한도</span><span class="v">총자산의 <strong>1~2% 이내</strong> — 전액 소각을 감내할 수 있는 금액만</span></li>
+      <li><span class="k">진입 방식</span><span class="v">3회 이상 분할. 저점 확인이 불가능한 상태다</span></li>
+      <li><span class="k">손절선</span><span class="v"><strong>52주 최저 1,270원 종가 이탈 시 즉시</strong> — 이탈 시 신저가 영역이며 하방이 열린다</span></li>
+      <li><span class="k">익절</span><span class="v">1차 1,962원 · 2차 2,245원 (CB 전환가 = 오버행 시작점)</span></li>
+      <li><span class="k">보유 기한</span><span class="v"><strong>항소심 선고까지</strong> — 이벤트 베팅이므로 이벤트 종료 시 청산</span></li>
+      <li><span class="k">즉시 전량 청산</span><span class="v">감사의견 거절 · 관리종목 지정 · 거래정지 · <strong>동산 가집행 실행</strong></span></li>
+    </ul>
+
+    <h3>기대값 계산</h3>
+    <div class="tw">
+      <table>
+        <caption>확률은 본 분석의 추정 <span class="g g-e">[E]</span>이며 정밀하지 않다. 부호를 뒤집으려면 강세 확률이 40%를 넘어야 한다.</caption>
+        <thead><tr><th>시나리오</th><th class="num">확률</th><th class="num">손익</th></tr></thead>
+        <tbody>
+          <tr><td>강세 — 승소 + 가격 유지 + 가동률 정상화</td><td class="num">~22%</td><td class="num pos">+165%</td></tr>
+          <tr><td>중립 — 승소 후 현상 유지</td><td class="num">~30%</td><td class="num">0 ~ +30%</td></tr>
+          <tr><td>약세 — 패소 또는 유동성 위기</td><td class="num">~48%</td><td class="num neg">-60% ~ -100%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>기대값은 음수다.</strong> 강세 시나리오는 세 개의 조건부 사건이 모두 성립해야 하며, 각각을 후하게 60%로 가정해도 결합 확률은 약 22%다.</p>
+  </section>
+
+  <!-- VIII -->
+  <section>
+    <div class="sec-head"><span class="sec-num">VIII</span><h2>이 분석이 틀릴 수 있는 지점</h2></div>
+
+    <div class="counter">
+      <p class="q">“항소심에서 뒤집힐 수 있다”</p>
+      <p class="a"><b>타당하다.</b> 1심 전부패소가 항소심을 결정하지 않는다. 본 분석도 승소 시나리오에 30~52%를 배분했다. 다만 <b>승소해도 회사는 원래 상태로 돌아갈 뿐</b>이며, 그 원래 상태가 이미 원가율 359% · 계속기업 불확실성이다. 소송 승리가 투자 논리를 만들어주지는 않는다.</p>
+    </div>
+    <div class="counter">
+      <p class="q">“리튬 가격이 더 오르면 다 해결된다”</p>
+      <p class="a"><b>부분적으로만 타당하다.</b> 가격 상승이 가동률 상승을 유도할 수는 있다. 그러나 그 경로에는 운전자금이 선행 조건이다. <b>2억 5천만원 단위로 조달하는 회사는 원재료 매입을 확대할 수 없다.</b></p>
+    </div>
+    <div class="counter">
+      <p class="q">“자본잠식도 아니고 부채비율 29.6%인데 과도하게 부정적이다”</p>
+      <p class="a"><b>가장 강한 반론이다.</b> 장부상 재무구조는 실제로 양호하다. 그러나 부채비율 29.6%인 회사가 30억원을 갚지 못해 토지가 가압류됐다는 사실 자체가 장부와 현실의 괴리를 증명한다. 그리고 그 장부를 지탱하는 자산이 반환 판결을 받았다.</p>
+    </div>
+    <div class="counter">
+      <p class="q">“테마주는 펀더멘털로 움직이지 않는다”</p>
+      <p class="a"><b>시장 현실로서 타당하다.</b> 그래서 이 분석은 종목을 “투자”가 아니라 “이벤트 트레이딩”으로 규정했다. 다만 <b>회전율 51%짜리 종목에서 개인이 지속적 우위를 갖는다는 근거는 없다.</b> 평균단가 12,273원 · 현재 -88.6%라는 집계가 그 결과다.</p>
+    </div>
+  </section>
+
+  <!-- IX -->
+  <section>
+    <div class="sec-head"><span class="sec-num">IX</span><h2>근거 등급과 조사 한계</h2></div>
+
+    <div class="legend">
+      <span><span class="g g-m">[M]</span> 공시·재무제표 근거 — 결론 사용 가능</span>
+      <span><span class="g g-t">[T]</span> 조사기관·시장 추적치 — 사용 가능</span>
+      <span><span class="g g-v">[V]</span> 회사 주장 — <strong>사용 불가</strong></span>
+      <span><span class="g g-e">[E]</span> 본 분석 추정 — 표기 필수</span>
+      <span><span class="g g-x">[X]</span> 확인 실패·출처 모순 — <strong>사용 불가</strong></span>
+    </div>
+
+    <div class="callout warn">
+      <div class="ct">1차 공시 원문을 한 건도 열람하지 못했다</div>
+      <p>조사 환경의 네트워크 정책이 <code>dart.fss.or.kr</code>, <code>kind.krx.co.kr</code>, <code>comp.fnguide.com</code>, <code>finance.naver.com</code>, <code>investing.com</code> 등 금융 시세·공시 사이트를 전면 차단했다. 모든 재무·시세 수치는 <strong>공시를 인용한 2차 보도</strong>에 의존한다.</p>
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>미확정 항목</th><th>문제</th></tr></thead>
+        <tbody>
+          <tr><td>2024 영업이익</td><td>+91.46억 &gt; 매출 84.67억 — 성립 불가 <span class="g g-x">[X]</span></td></tr>
+          <tr><td>2025 순손실</td><td>310.01억 / 346.7억 출처 간 불일치 <span class="g g-x">[X]</span></td></tr>
+          <tr><td>현재 주가</td><td>시총 792억 / 1,175억 관측치 충돌, 시점 불명 <span class="g g-x">[X]</span></td></tr>
+          <tr><td>관리종목 지정 여부</td><td>확인 실패 <span class="g g-x">[X]</span></td></tr>
+          <tr><td>2025 감사의견 종류</td><td>계속기업 불확실성 언급만 확인 <span class="g g-x">[X]</span></td></tr>
+          <tr><td>항소심 일정</td><td>확인 실패 <span class="g g-x">[X]</span></td></tr>
+          <tr><td>2026 반기보고서</td><td><strong>미반영</strong> — 8월 공시분 미확보</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="ct">교차검증에서 걸러낸 오류 1건</div>
+      <p>“하이드로리튬 185억 주주배정 유상증자”로 보이던 검색 결과는 교차 확인 결과 <strong>피엠티(반도체 프로브카드)</strong>의 건이었다. 하이드로리튬과 무관하며 분석에서 제외했다.</p>
+    </div>
+  </section>
+
+  <!-- X -->
+  <section>
+    <div class="sec-head"><span class="sec-num">X</span><h2>최종 정리</h2></div>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>항목</th><th>평가</th></tr></thead>
+        <tbody>
+          <tr><td>섹터 매력도</td><td><strong style="color:var(--s1)">★★★★☆</strong> 2026년 공급 부족, ESS·AI 수요 전환 <span class="g g-t">[T]</span></td></tr>
+          <tr><td>기업 펀더멘털</td><td><strong style="color:var(--s2)">★☆☆☆☆</strong> 원가율 359%, 3년 누적결손 771.7억 <span class="g g-m">[M]</span></td></tr>
+          <tr><td>재무 안정성</td><td><strong style="color:var(--s2)">★★☆☆☆</strong> 저부채이나 CB 상환 불이행 <span class="g g-m">[M]</span></td></tr>
+          <tr><td>지배구조</td><td><strong style="color:var(--s2)">★☆☆☆☆</strong> 최대주주 7.68%·압류, 모회사 감사의견 거절 <span class="g g-m">[M]</span></td></tr>
+          <tr><td>법적 리스크</td><td><strong style="color:var(--s2)">★☆☆☆☆</strong> 핵심 자산 반환 판결, 가집행 <span class="g g-m">[M]</span></td></tr>
+          <tr><td>수급·심리</td><td><strong style="color:var(--s2)">★★☆☆☆</strong> 회전율 51%, CB 오버행 <span class="g g-m">[M]</span></td></tr>
+          <tr><td>기술적 위치</td><td><strong style="color:var(--s2)">★★☆☆☆</strong> 52주 최저 근접 <span class="g g-e">[E]</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>하지 말아야 할 것</h3>
+    <ul class="rules">
+      <li><span class="k">싸 보여서</span><span class="v">52주 최저 근접은 저평가가 아니라 하락 추세의 결과일 수 있다</span></li>
+      <li><span class="k">리튬 가격 보고</span><span class="v">이 회사는 가격 상승을 수익으로 전환할 운전자금이 없다</span></li>
+      <li><span class="k">캐나다 계약 보고</span><span class="v"><span class="g g-v">[V]</span> 등급이다. 데모플랜트 실적 전까지는 재료일 뿐이다</span></li>
+      <li><span class="k">물타기</span><span class="v">이벤트 리스크가 미해결인 종목에서 평단을 낮추는 것은 손실 확대 경로다</span></li>
+    </ul>
+
+    <div class="callout">
+      <div class="ct">이 분석이 무효가 되는 조건</div>
+      <p>항소심에서 승소하고, 100억원 이상 자본을 확충하고, 분기 매출총이익이 흑자 전환하면 — 그때는 <strong>새로 분석할 가치가 있다.</strong> 그전까지는 아니다.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>하이드로리튬(101670) 투자 분석</strong> · 조사 기준일 2026-08-26</p>
+    <p>모든 수치의 출처와 등급은 저장소의 <code>EVIDENCE.md</code>에 기록되어 있다.</p>
+    <div class="disc">본 문서는 공개 정보에 기반한 분석이며 투자 권유가 아니다. 1차 공시 원문에 접근하지 못한 상태에서 작성되었으므로, 실행 전 DART에서 최신 반기보고서·감사보고서·소송 공시를 직접 대조해야 한다. 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있다.</div>
+  </footer>
+
+</div>

@@ -12,6 +12,7 @@
 |---|---|
 | [`REPORT.md`](./REPORT.md) | **본 리포트.** 기업 실체 → 펀더멘털 → 소송 → 섹터 → 수급 → 차트 → 공격적 시나리오 → 반대 논거 |
 | [`EVIDENCE.md`](./EVIDENCE.md) | **출처 등록부.** 모든 수치의 출처·등급. 여기 없는 수치는 리포트에 등장하지 않는다 |
+| [`artifact/index.html`](./artifact/index.html) | **읽기용 웹 리포트.** 차트·근거등급 배지 포함. 발행 URL: https://claude.ai/code/artifact/c8dc22ad-a5e9-40cb-8598-013a6febc510 |
 
 ---
 
